@@ -6,3 +6,4 @@ Interactive courses that run in the browser.
 | --- | --- | --- |
 | [Learn SQL](learn-sql/) | 46 interactive lessons in 9 chapters, from SELECT to joins, window functions, data changes and table design | [Live site](https://padmanabhanjagan.github.io/Courses/learn-sql/) |
 | [Learn Python](learn-python/) | 40 interactive lessons in 10 chapters with real Python in the browser, a step-by-step memory diagram and exercises | [Live site](https://padmanabhanjagan.github.io/Courses/learn-python/) |
+| [Learn Excel](learn-excel/) | 39 interactive lessons in 9 chapters with a live spreadsheet, formula X-ray, and simulators for PivotTables, charts, conditional formatting, Goal Seek and Power Query | [Live site](https://padmanabhanjagan.github.io/Courses/learn-excel/) |
