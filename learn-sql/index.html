@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn SQL · Interactive SQL course</title>
+<meta name="claude:search" content="An interactive SQL course in five chapters, from SELECT and WHERE to joins, subqueries, CTEs and window functions. Each lesson walks through short steps beside a live diagram of the database tables, the query result and an app screen. Learners read a step, edit and run real SQL queries, and watch the rows the query picks light up. It resembles interactive learning sites with a pannable canvas, step-by-step explanations, quizzes and progress tracking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#131210);--panel:light-dark(#fffdfa,#1d1b19);--ink:light-dark(#1b1a18,#f1ede6);--mute:light-dark(#6f6a62,#a39c91);--line:light-dark(#e2dcd2,#34302b);--grid:light-dark(#e8e3da,#211f1c);--acc:#e8643c;--acc-ink:light-dark(#c24a24,#ff8a62);--soft:light-dark(#fde4d9,#4a2618);--card:light-dark(#fff,#24221f);--blue:light-dark(#e1ecfb,#1c2b40);--blue-ink:light-dark(#2457a6,#8db7f2);--ok:light-dark(#e2f3e6,#1b3323);--ok-ink:light-dark(#22743a,#7fd498);--warn:light-dark(#fff1cc,#3d3214);--warn-ink:light-dark(#8a6100,#f0c75a);--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:var(--mono);font-size:.86em;background:var(--grid);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+svg{flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{height:64px;display:flex;align-items:center;gap:12px;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.brand b{background:var(--soft);color:var(--acc-ink);padding:0 6px;border-radius:6px}
+.learn{margin-inline:auto 0;display:flex;align-items:center;gap:8px;background:var(--acc);color:#fff;font-weight:700;padding:0 16px;height:40px;border-radius:10px;box-shadow:0 2px 0 #b8481f}
+.hd-r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.search{position:relative}
+.search label{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border:1px solid var(--line);background:var(--panel);border-radius:10px;width:250px;color:var(--mute)}
+.search input{border:0;background:none;outline:0;flex:1;font-size:15px;color:var(--ink)}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--mute)}
+.sr{position:absolute;top:46px;right:0;width:320px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #0002;padding:6px;z-index:30;display:none}
+.sr.on{display:block}
+.sr button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:8px}
+.sr button:hover,.sr button.on{background:var(--soft)}
+.sr small{display:block;color:var(--mute);font-size:12px}
+.ib{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
+@media(max-width:760px){.search label{width:44px;padding:0 11px}.search input,.search kbd{display:none}.search.open label{width:200px}.search.open input{display:block}.learn span{display:none}.learn{padding:0 12px;margin-left:auto}.brand span{display:none}}
+</style>
+<header>
+  <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg></div><span>Learn <b>SQL</b></span></div>
+  <button class="learn" id="learnBtn" aria-label="Open lessons"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><span>Lessons</span></button>
+  <div class="hd-r">
+    <div class="search" id="search">
+      <label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search lessons…" autocomplete="off" aria-label="Search lessons"><kbd>Ctrl K</kbd></label>
+      <div class="sr" id="sr" role="listbox"></div>
+    </div>
+    <button class="ib" id="themeBtn" aria-label="Toggle dark mode"></button>
+  </div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;padding:0 12px 12px;height:calc(100vh - 64px);min-height:560px}
+.stage{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;touch-action:none;cursor:grab}
+.stage.drag{cursor:grabbing}
+.world{position:absolute;left:0;top:0;width:max-content;transform-origin:0 0}
+.lay{display:flex;gap:80px;align-items:flex-start;padding:58px 10px 10px}
+.colL{display:flex;flex-direction:column;gap:36px;align-items:flex-start}
+.tbls{display:flex;gap:22px;align-items:flex-start}
+.tbls .card,#resCard{flex:none;min-width:300px}
+.appz{width:430px;flex:none}
+.side{overflow:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
+@media(max-width:960px){.app{grid-template-columns:1fr;height:auto}.stage{height:72vh;min-height:480px}.side{overflow:visible}}
+</style>
+<div class="app">
+<div class="stage" id="stage">
+
+<style>
+.zone{position:relative;border:1.5px dashed var(--line);border-radius:22px;padding:34px 16px 16px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.zone>h4{position:absolute;top:10px;left:18px;margin:0;font:600 12px var(--mono);color:var(--mute);letter-spacing:.08em}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--acc);overflow:hidden}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ch .ic{width:30px;height:30px;border-radius:8px;background:var(--soft);color:var(--acc-ink);display:grid;place-items:center}
+.ch strong{font:600 17px var(--mono)}
+.badge{margin-left:auto;font:600 12px var(--mono);padding:3px 8px;border-radius:7px;background:var(--grid);color:var(--mute);white-space:nowrap}
+.badge.dark{background:var(--ink);color:var(--bg)}
+.badge.acc{background:var(--soft);color:var(--acc-ink)}
+.badge.err{background:#fde1df;color:#b3261e}
+table.t{border-collapse:separate;border-spacing:0 6px;width:100%;font:14px var(--mono);padding:0 10px 6px}
+.t th{font-size:11.5px;color:var(--mute);text-align:left;padding:8px 10px 2px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.t th.on{color:var(--acc-ink);text-decoration:underline 2px var(--acc);text-underline-offset:5px}
+.t td{padding:6px 10px;background:var(--bg);border-block:1px solid var(--line);white-space:nowrap;transition:background .3s}
+.t td:first-child{border-left:1px solid var(--line);border-radius:7px 0 0 7px}
+.t td:last-child{border-right:1px solid var(--line);border-radius:0 7px 7px 0}
+.t tr.pk td{background:var(--soft);border-color:var(--ink)}
+.t tr.pk td:first-child{box-shadow:inset 3px 0 var(--acc)}
+.t td.chg{color:var(--acc-ink);font-weight:700;animation:flash 1.4s 2}
+.nul{color:var(--mute);font-style:italic}
+.t tr.add td{background:var(--ok);border-color:var(--ok-ink)}
+.t tr.add td:first-child{box-shadow:inset 3px 0 var(--ok-ink)}
+.t tr.del td{text-decoration:line-through;color:#b3261e;background:light-dark(#fff1f0,#2d1715);opacity:.8}
+.t tr.ty th{font-size:10.5px;color:var(--acc-ink);text-transform:none;letter-spacing:0;padding-top:0;font-weight:400}
+.msgs{margin:4px 12px 6px;display:grid;gap:4px}
+.msgs div{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--ok-ink);background:var(--ok);padding:6px 10px;border-radius:8px}
+.msgs svg{margin-top:4px}
+.reads{font-size:12.5px;color:var(--mute);padding:0 16px 12px}
+.reads b{color:var(--acc-ink);font-weight:600}
+.more{font-size:12.5px;color:var(--mute);padding:0 16px 10px}
+@keyframes flash{50%{background:var(--acc);color:#fff}}
+.empty{margin:14px;padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px;display:flex;gap:10px;align-items:center}
+.empty.e{color:#b3261e;border-color:#e9a29d;background:light-dark(#fff5f4,#2d1715);font-family:var(--mono);font-size:13px}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(1turn)}}
+.wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.wires path{stroke:var(--mute);stroke-width:2;fill:none;stroke-dasharray:6 7;opacity:.5}
+.wires path.live{stroke:var(--acc);opacity:1;animation:dash .8s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-13}}
+.pill{position:absolute;left:330px;top:8px;display:none;align-items:center;gap:8px;background:var(--ink);color:var(--bg);font:600 13.5px var(--mono);padding:7px 14px 7px 7px;border-radius:99px;white-space:nowrap;max-width:430px;box-shadow:0 6px 16px #0003}
+.pill i{width:24px;height:24px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:normal}
+.pill span{overflow:hidden;text-overflow:ellipsis}
+.pill.on{display:flex}
+.pill.q{animation:toDb .9s cubic-bezier(.3,.7,.3,1)}
+.pill.r{animation:toApp .9s cubic-bezier(.3,.7,.3,1)}
+@keyframes toDb{from{transform:translateX(200px);opacity:0}}
+@keyframes toApp{from{transform:translateX(-200px);opacity:0}}
+</style>
+<div class="world" id="world">
+  <svg class="wires" id="wires"><path id="w1"/><path id="w2"/></svg>
+  <div class="lay">
+    <div class="colL">
+      <div class="zone" id="dbZone"><h4>DATABASE</h4><div class="tbls" id="dbTables"></div></div>
+      <div class="zone" id="resZone"><h4>QUERY RESULT</h4><div class="card" id="resCard"></div></div>
+    </div>
+    <div class="zone appz" id="appZone"><h4>APP</h4><div id="appWrap"></div></div>
+  </div>
+  <div class="pill" id="pill"></div>
+</div>
+
+<style>
+.ui{position:absolute;z-index:5;cursor:auto}
+.crumb{top:12px;left:12px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px 12px 5px 5px;font-size:14px;max-width:calc(100% - 24px);box-shadow:0 2px 8px #0000000d}
+.crumb .ib{width:32px;height:32px;border-radius:8px;background:var(--ink);color:var(--bg);border:0}
+.crumb em{font:600 11px var(--mono);font-style:normal;background:var(--grid);padding:2px 6px;border-radius:5px}
+.crumb span{color:var(--mute);white-space:nowrap}
+.crumb strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){#cChap,.crumb>svg{display:none}}
+.legend{top:18px;right:16px;display:flex;gap:14px;font-size:12.5px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;background:var(--card);border:1.5px solid var(--ink)}
+.legend i.o{background:var(--soft);border-color:var(--acc)}
+@media(max-width:1180px){.legend{display:none}}
+.ctrls{bottom:72px;left:50%;transform:translateX(-50%);display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 4px 14px #0000001a}
+.ctrls button{width:36px;height:36px;border-radius:8px;display:grid;place-items:center}
+.ctrls button:hover{background:var(--grid)}
+.ctrls button.on{background:var(--acc);color:#fff}
+.ctrls hr{width:1px;border:0;background:var(--line);margin:6px 3px}
+.tip{bottom:76px;left:18px;font-size:12px;color:var(--mute)}
+@media(max-width:1180px){.tip{display:none}}
+.steps{bottom:10px;left:10px;right:10px;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px}
+.steps .sc{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+.steps .st{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;font-size:14px;color:var(--mute);white-space:nowrap;min-height:40px}
+.steps .st b{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12.5px;font-weight:700}
+.steps .st.dn b{border-color:var(--acc);color:var(--acc-ink)}
+.steps .st.on{background:var(--soft);color:var(--ink);font-weight:700}
+.steps .st.on b{background:var(--acc);border-color:var(--acc);color:#fff}
+.steps .nx{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.drawer{top:60px;left:12px;bottom:70px;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px #0002;display:flex;flex-direction:column;transform:translateX(-115%);transition:transform .25s;z-index:8}
+.drawer.open{transform:none}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;font-weight:800}
+.dh small{font-weight:500;color:var(--mute);margin-left:6px}
+.dl{flex:1;overflow:auto;padding:0 8px 8px}
+.chap{display:flex;justify-content:space-between;padding:12px 10px 6px;font-weight:700;font-size:14.5px}
+.chap span{font:12px var(--mono);color:var(--mute)}
+.les{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:9px;font-size:14.5px;color:var(--mute)}
+.les:hover{background:var(--grid)}
+.les.on{background:var(--soft);color:var(--acc-ink);font-weight:700}
+.les i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;flex:none;font-style:normal}
+.les.dn i{background:var(--acc);border-color:var(--acc);color:#fff}
+.df{padding:12px 16px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar{height:7px;border-radius:9px;background:var(--grid);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .4s}
+</style>
+<div class="ui crumb"><button class="ib" id="drawerBtn" aria-label="Toggle lesson list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><em id="cNum">01</em><span id="cChap"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg><strong id="cLes"></strong></div>
+<div class="ui legend"><span><i></i>table row</span><span><i class="o"></i>picked by query</span></div>
+<div class="ui tip">drag to pan · scroll to zoom · double-click to fit</div>
+<div class="ui ctrls" id="ctrls">
+  <button id="playBtn" aria-label="Autoplay steps"></button>
+  <button id="resetBtn" aria-label="Restart lesson"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <button id="fitBtn" class="on" aria-label="Fit to view"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+  <hr>
+  <button id="zoBtn" aria-label="Zoom out"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+  <button id="fsBtn" aria-label="Full screen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg></button>
+  <button id="ziBtn" aria-label="Zoom in"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<div class="ui steps"><div class="sc" id="stepList"></div><button class="nx" id="stepNext" aria-label="Next step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></button></div>
+<nav class="ui drawer" id="drawer" aria-label="Lessons">
+  <div class="dh"><div>Course<small id="dCount"></small></div><button class="ib" id="drawerClose" aria-label="Close lesson list" style="width:32px;height:32px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dl" id="dList"></div>
+  <div class="df"><div style="display:flex;justify-content:space-between"><span>Your progress</span><b id="dProg"></b></div><div class="bar"><i id="dBar"></i></div></div>
+</nav>
+</div>
+
+<style>
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.step{padding:18px}
+.sh{display:flex;justify-content:space-between;align-items:center;font:600 12.5px var(--mono);color:var(--mute);letter-spacing:.06em}
+.tag{font:700 11.5px var(--mono);padding:3px 8px;border-radius:6px;letter-spacing:.05em;text-transform:uppercase}
+.tag.concept{background:var(--soft);color:var(--acc-ink)}
+.tag.query{background:var(--blue);color:var(--blue-ink)}
+.tag.result{background:var(--ok);color:var(--ok-ink)}
+.tag.change{background:var(--warn);color:var(--warn-ink)}
+.tag.try{background:var(--acc);color:#fff}
+.step h2{font-size:23px;line-height:1.15;letter-spacing:-.02em;margin:10px 0 8px}
+.body p{margin:0 0 10px;font-size:15.5px}
+.nav{display:flex;gap:8px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line);font-weight:700;font-size:15px;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{flex:1;background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 0 #b8481f;overflow:hidden}
+.btn.pri span{overflow:hidden;text-overflow:ellipsis}
+.goal{margin-top:4px;padding:12px;border-radius:11px;border:1.5px dashed var(--acc);background:var(--soft);font-size:15px}
+.fb{margin-top:10px;font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:flex-start}
+.fb.ok{color:var(--ok-ink);font-weight:700}
+.fb.no{color:#b3261e}
+.mini{display:flex;gap:8px;margin-top:10px}
+.mini button{font-size:13.5px;font-weight:600;color:var(--acc-ink);padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 16px;font-weight:700}
+.ph svg{color:var(--acc)}
+.rs{max-height:200px;overflow:auto}
+.rs table.t{font-size:13px}
+.sql{overflow:hidden}
+.edw{display:flex;background:#1e1b18;color:#f3ede4;font:14px/1.7 var(--mono);min-height:150px}
+.gut{padding:12px 0;width:40px;text-align:right;color:#7a7168;user-select:none;padding-right:10px;border-right:1px solid #3a342e}
+.gut div.on{color:var(--acc)}
+textarea#ed{flex:1;background:none;border:0;outline:0;resize:vertical;padding:12px;color:#ffb497;font:inherit;line-height:1.7;min-height:150px;white-space:pre-wrap;overflow:auto;tab-size:2;caret-color:#fff}
+textarea#ed:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--acc)}
+.sf{display:flex;align-items:center;gap:6px;padding:10px 14px;font-size:12.5px;color:var(--mute);flex-wrap:wrap}
+.sf b{font:700 11px var(--mono);background:var(--acc);color:#fff;padding:2px 7px;border-radius:5px}
+.sf b.o{background:var(--grid);color:var(--mute)}
+.run{margin-left:auto;display:flex;gap:6px;align-items:center;background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:700;padding:0 12px;height:34px;border-radius:9px}
+.run kbd{border-color:#fff4;color:inherit;opacity:.7}
+</style>
+<aside class="side">
+  <section class="pn step" id="stepCard" aria-live="polite"></section>
+  <section class="pn">
+    <div class="ph"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></svg>Result set<span class="badge dark" id="rsBadge">no query</span></div>
+    <div class="rs" id="rsBody"></div>
+  </section>
+  <section class="pn sql">
+    <div class="ph"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>SQL<button class="run" id="runBtn">Run <kbd>Ctrl ↵</kbd></button></div>
+    <div class="edw"><div class="gut" id="gut"></div><textarea id="ed" spellcheck="false" aria-label="SQL editor" placeholder="SELECT * FROM products;"></textarea></div>
+    <div class="sf" id="clauses"></div>
+  </section>
+  <p style="font-size:12.5px;color:var(--mute);margin:2px 6px">The shop data (products, customers, orders) is made-up sample data. Queries run on a small built-in SQL engine in your browser.</p>
+</aside>
+</div>
+
+<script src="engine.js"></script>
+<script src="lessons.js"></script>
+<script src="app.js"></script>
+<style>
+.aptip{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:7px;white-space:nowrap;z-index:2}
+.aptip.run{background:var(--acc);color:#fff}
+.aptip.stale{background:#e0a100;color:#1b1a18}
+.aptip.error{background:#b3261e;color:#fff}
+#appWrap{position:relative}
+.brw{box-shadow:5px 5px 0 var(--ink);border-radius:16px}
+.bar2{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1.5px solid var(--ink);background:var(--bg)}
+.bar2 i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink)}
+.bar2 i:first-child{background:var(--acc);border-color:var(--acc)}
+.bar2 span{margin-left:10px;flex:1;font:12.5px var(--mono);color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:3px 10px}
+.apb{padding:18px 18px 20px;min-height:540px}
+.apb h3{margin:0;font-size:26px;letter-spacing:-.02em}
+.apb>p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.chips{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.chips span{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid var(--line)}
+.chips span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ap{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;animation:rise .4s both}
+.ap i{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--acc-ink);display:grid;place-items:center;font-weight:800;font-style:normal;flex:none}
+.ap>div{flex:1}
+.ap strong{font-size:15.5px}
+.ap em{font-style:normal;display:flex;gap:10px;font-size:13px;color:var(--mute);white-space:nowrap}
+.ap em b{color:var(--ink)}
+.ap.sk{animation:none}
+.ap.sk i{background:var(--grid)}
+.ap.sk span{flex:1;height:10px;border-radius:9px;background:var(--grid);max-width:130px}
+.ap.sk em{width:50px;height:10px;border-radius:9px;background:var(--grid);margin-left:auto}
+.wait{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--mute);font-size:13.5px;padding:10px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.ap:nth-child(2){animation-delay:.05s}.ap:nth-child(3){animation-delay:.1s}.ap:nth-child(4){animation-delay:.15s}.ap:nth-child(5){animation-delay:.2s}.ap:nth-child(6){animation-delay:.25s}.ap:nth-child(7){animation-delay:.3s}.ap:nth-child(8){animation-delay:.35s}
+</style>
+</body>
+</html>
