@@ -69,8 +69,14 @@ function exec(sql) {
   });
   if (!last && !err && lastMsg && lastMsg.tables && lastMsg.tables[0]) S.main = lastMsg.tables[0];
 }
-function markDone() { if (!S.done.has(S.l)) { S.done.add(S.l); store.set('ls-done', [...S.done]); } }
+function markDone() { if (!S.done.has(S.l)) { S.done.add(S.l); store.set('ls-done', [...S.done]); } GAME.lessonDone(S.l); }
+function showMap() {
+  stopPlay(); $('appView').hidden = true; $('mapView').hidden = false; GAME.renderMap(); window.scrollTo(0, 0);
+  try { history.replaceState(null, '', '#map'); } catch (e) { /* not allowed here */ }
+}
+function showLesson() { if ($('appView').hidden) { $('mapView').hidden = true; $('appView').hidden = false; requestAnimationFrame(() => { fit(); }); } }
 function go(l, s) {
+  showLesson(); GAME.stepSeen(l, s);
   S.l = l; S.s = s;
   const L = LESSONS[l], st = L.steps[s];
   Object.assign(S, { db: stepDb({ ...st, mut: st.mode === 'stale' ? null : st.mut }), hl: {}, res: null, err: null, msgs: [], picked: {}, sel: new Set(), status: 'none', fb: null, q: null, reads: null, main: null });
@@ -117,8 +123,9 @@ function runEditor() {
   exec(ed.value);
   if (st.goal) {
     if (S.status === 'error') S.fb = { ok: false, m: 'Fix the error shown in the result set, then run again.' };
-    else { const m = checkGoal(st); S.fb = m ? { ok: false, m } : { ok: true, m: 'Correct. Nice work!' }; if (!m) markDone(); }
+    else { const m = checkGoal(st); S.fb = m ? { ok: false, m } : { ok: true, m: 'Correct. Nice work!' }; if (!m) { GAME.solved(S.l, S.s); markDone(); } }
   }
+  if (S.status === 'error') GAME.error();
   render(); fly();
 }
 const next = () => { const L = LESSONS[S.l]; if (S.s < L.steps.length - 1) go(S.l, S.s + 1); else if (S.l < LESSONS.length - 1) go(S.l + 1, 0); };
@@ -304,8 +311,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'nextBtn') { stopPlay(); next(); }
   else if (b.id === 'backBtn') { stopPlay(); back(); }
-  else if (b.id === 'hintBtn') { const h = $('hintOut'); h.hidden = false; h.textContent = 'Hint: ' + LESSONS[S.l].steps[S.s].hint; }
-  else if (b.id === 'ansBtn') { ed.value = LESSONS[S.l].steps[S.s].sol + ';'; gutter(); clauses(); ed.focus(); }
+  else if (b.id === 'hintBtn') { GAME.hinted(S.l, S.s); const h = $('hintOut'); h.hidden = false; h.textContent = 'Hint: ' + LESSONS[S.l].steps[S.s].hint; }
+  else if (b.id === 'ansBtn') { GAME.hinted(S.l, S.s); ed.value = LESSONS[S.l].steps[S.s].sol + ';'; gutter(); clauses(); ed.focus(); }
   else if (b.dataset.i != null && b.closest('#stepList')) { stopPlay(); go(S.l, +b.dataset.i); }
   else if (b.dataset.l != null) { stopPlay(); go(+b.dataset.l, 0); if (innerWidth < 960) toggleDrawer(false); }
 });
@@ -318,7 +325,7 @@ ed.addEventListener('keydown', e => {
 ed.addEventListener('input', () => { gutter(); clauses(); });
 const drawer = $('drawer');
 const toggleDrawer = v => drawer.classList.toggle('open', v);
-$('drawerBtn').onclick = () => toggleDrawer(); $('drawerClose').onclick = () => toggleDrawer(false); $('learnBtn').onclick = () => toggleDrawer();
+$('drawerBtn').onclick = () => toggleDrawer(); $('drawerClose').onclick = () => toggleDrawer(false); $('learnBtn').onclick = showMap;
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('search').classList.add('open'); $('q').focus(); showSearch(); }
   else if (e.key === 'Escape') { toggleDrawer(false); $('sr').classList.remove('on'); $('search').classList.remove('open'); }
@@ -348,18 +355,16 @@ $('sr').addEventListener('mousedown', e => { const b = e.target.closest('[data-h
 $('q').addEventListener('blur', () => setTimeout(() => { $('sr').classList.remove('on'); $('search').classList.remove('open'); }, 120));
 $('search').querySelector('label').addEventListener('click', () => { $('search').classList.add('open'); });
 
-/* theme */
-const setTheme = t => { if (t) document.documentElement.dataset.theme = t; const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; $('themeBtn').innerHTML = dark ? ICON.sun : ICON.moon; };
-$('themeBtn').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); const t = cur === 'dark' ? 'light' : 'dark'; store.set('ls-theme', t); setTheme(t); };
-setTheme(store.get('ls-theme', null));
 
 /* hash routing */
 function fromHash() {
   const m = /^#l(\d+)-s(\d+)$/.exec(location.hash);
+  if (!m) return showMap();
   if (m) { const l = Math.min(LESSONS.length, Math.max(1, +m[1])) - 1; const s = Math.min(LESSONS[l].steps.length, Math.max(1, +m[2])) - 1; go(l, s); }
   else go(0, 0);
 }
 addEventListener('hashchange', fromHash);
+GAME.init({ key: 'ls-game', title: 'Learn SQL', tagline: 'Your quest across the database: 46 levels in 9 worlds, from your first SELECT to designing tables. Earn XP for every step, and badges as you clear each world.', chapters: CH, lessons: LESSONS, getDone: () => S.done, open: i => go(i, 0), openMap: showMap });
 setPlayIcon();
 fromHash();
 }

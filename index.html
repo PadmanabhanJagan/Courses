@@ -4,25 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Courses</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<meta name="claude:search" content="A night-sky home page for two interactive coding courses, Learn SQL and Learn Python, each shown as a card with the learner's level, XP and progress through its level map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#131210);--ink:light-dark(#1b1a18,#f1ede6);--mute:light-dark(#6f6a62,#a39c91);--card:light-dark(#fff,#24221f);--acc:#e8643c}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:64px 20px}
-h1{font-size:44px;line-height:1.05;letter-spacing:-.03em;margin:0 0 8px}
-p{color:var(--mute);margin:0 0 32px}
-a.c{display:block;background:var(--card);border:1.5px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--acc);padding:24px;color:inherit;text-decoration:none}
-a.c:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--acc)}
-a.c h2{margin:0 0 6px;font-size:26px}
-a.c span{color:var(--acc);font-weight:800}
+:root{color-scheme:dark;--bg:#0d1024;--panel:#161a36;--ink:#eceefe;--mute:#9aa0c8;--line:#2c3263;--grid:#1a1f40;--acc:#5ef2c2;--gold:#ffd166}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 8%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 33% 62%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff8 50%,transparent 51%),radial-gradient(1200px 600px at 80% -10%,#2a2f6b66,transparent);background-size:340px 340px,420px 420px,380px 380px,300px 300px,100% 100%}
+main{max-width:1040px;margin:0 auto;padding:64px 20px}
+h1{font-size:clamp(40px,6vw,60px);line-height:1.02;letter-spacing:-.03em;margin:0}
+.lead{color:var(--mute);margin:10px 0 40px;font-size:17px;max-width:56ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+a.c{display:block;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;color:inherit;text-decoration:none;box-shadow:0 8px 0 #090b1c;transition:transform .15s}
+a.c:hover{transform:translateY(-4px)}
+.ic{width:52px;height:52px;border-radius:14px;background:var(--acc);color:#062b22;display:grid;place-items:center;margin-bottom:16px}
+a.c h2{margin:0 0 6px;font-size:28px;letter-spacing:-.02em}
+a.c p{margin:0;color:var(--mute);font-size:15px}
+.row{display:flex;justify-content:space-between;font:600 13px 'JetBrains Mono',monospace;color:var(--mute);margin-top:20px}
+.row b{color:var(--gold)}
+.bar{height:10px;border-radius:9px;background:var(--grid);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold))}
+.cta{margin-top:20px;display:inline-flex;gap:8px;align-items:center;color:var(--acc);font-weight:800}
 </style>
 </head>
 <body>
 <main>
 <h1>Courses</h1>
-<p>Interactive courses that run in your browser.</p>
-<a class="c" href="learn-sql/"><h2>Learn SQL</h2><div>46 interactive lessons in 9 chapters: queries, functions, joins, aggregation, set operations, subqueries, window functions, changing data and designing tables.</div><br><span>Start learning →</span></a>
-<a class="c" href="learn-python/" style="margin-top:28px"><h2>Learn Python</h2><div>40 interactive lessons in 10 chapters with real Python in your browser: step through programs line by line and watch variables, lists and objects change in memory.</div><br><span>Start learning →</span></a>
+<p class="lead">Interactive coding courses that run in your browser. Clear each level on the map, earn XP and collect badges.</p>
+<div class="grid">
+  <a class="c" href="learn-sql/" data-key="ls" data-total="46"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg></div><h2>Learn SQL</h2><p>46 levels in 9 worlds: queries, functions, joins, aggregation, subqueries, window functions, changing data and designing tables.</p><div class="row"><span class="lv">Level 1 · 0 XP</span><span class="pct">0%</span></div><div class="bar"><i style="width:0"></i></div><span class="cta">Open the map →</span></a>
+  <a class="c" href="learn-python/" data-key="lp" data-total="40"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></div><h2>Learn Python</h2><p>40 levels in 10 worlds with real Python in your browser: step through programs and watch variables and objects change in memory.</p><div class="row"><span class="lv">Level 1 · 0 XP</span><span class="pct">0%</span></div><div class="bar"><i style="width:0"></i></div><span class="cta">Open the map →</span></a>
+</div>
 </main>
+<script>
+{
+  const levelOf = xp => { let n = 1; while (xp >= 100 * (n + 1) * n / 2) n++; return n; };
+  for (const a of document.querySelectorAll('a.c')) {
+    let g = {}, done = [];
+    try { g = JSON.parse(localStorage.getItem(a.dataset.key + '-game')) || {}; done = JSON.parse(localStorage.getItem(a.dataset.key + '-done')) || []; } catch (e) { /* storage unavailable */ }
+    const xp = g.xp || 0, pct = Math.round(done.length / +a.dataset.total * 100);
+    a.querySelector('.lv').innerHTML = `Level ${levelOf(xp)} · <b>${xp} XP</b> · ${(g.badges || []).length} badges`;
+    a.querySelector('.pct').textContent = pct + '%';
+    a.querySelector('.bar i').style.width = pct + '%';
+    if (done.length) a.querySelector('.cta').textContent = 'Continue your quest →';
+  }
+}
+</script>
 </body>
 </html>

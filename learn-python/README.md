@@ -19,12 +19,14 @@ An interactive Python course that runs real Python in the browser. Each lesson m
 
 ## Features
 
+- A night-time level map of every lesson, grouped into worlds, with XP, levels, badges and a daily streak (all saved in your browser)
+
 - Real Python 3 (Pyodide) running in the page, with no server
 - Step through every program: first/back/play/next/last, with the line that runs next and the line that just ran marked
 - Memory diagram: one frame per function call, variables that change highlighted, and lists, dictionaries, objects, classes and functions drawn as boxes with arrows
 - Output console, an Input box for programs that call input(), and plain-English explanations of errors
 - Exercises checked by comparing output (for several sets of inputs) or by running tests
-- Pannable, zoomable diagram, lesson list with progress saved in your browser, search (Ctrl+K), dark mode, and links to any step (for example `#l15-s1`)
+- Pannable, zoomable diagram, lesson list with progress saved in your browser, search (Ctrl+K), and links to any step (for example `#l15-s1`)
 
 ## Files
 
@@ -34,6 +36,7 @@ An interactive Python course that runs real Python in the browser. Each lesson m
 | `harness.js` | The Python code that runs a program line by line and records each step |
 | `runner.js` | Loads Pyodide and calls the harness |
 | `lessons.js` | All lesson content and exercises |
+| `game.js` | The level map, XP, levels, badges, streaks and celebrations (shared by both courses) |
 | `app.js` | The page logic: diagram, stepping, editor, checks, search, progress |
 
 ## Run it locally

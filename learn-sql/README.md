@@ -18,12 +18,14 @@ An interactive SQL course that runs entirely in the browser. Each lesson moves t
 
 ## Features
 
+- A night-time level map of every lesson, grouped into worlds, with XP, levels, badges and a daily streak (all saved in your browser)
+
 - Pannable, zoomable diagram (drag, scroll or pinch; double-click to fit)
 - Step-by-step explanations with Back/Next, autoplay and a step bar
 - SQL editor with line numbers, Ctrl+Enter to run, several statements per run, friendly error messages, and "Runs as" chips showing the order clauses execute in
 - Changes are shown on the tables: inserted rows in green, changed cells flashing, deleted rows struck through, plus a "rows read" note that shows what an index saves
 - Exercises that check your result, with hints and answers
-- Lesson list with progress (saved in your browser), lesson search (Ctrl+K), dark mode
+- Lesson list with progress (saved in your browser), lesson search (Ctrl+K)
 - Links to any step, for example `#l11-s2`
 
 ## How it works
@@ -35,6 +37,7 @@ There's no server or database. `engine.js` is a small SQL interpreter written fo
 | `index.html` | Page layout and styles |
 | `engine.js` | The SQL engine |
 | `lessons.js` | Sample data and all lesson content |
+| `game.js` | The level map, XP, levels, badges, streaks and celebrations (shared by both courses) |
 | `app.js` | The page logic: diagram, steps, editor, search, progress |
 
 ## Run it locally

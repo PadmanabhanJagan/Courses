@@ -52,7 +52,12 @@ const S = { l: 0, s: 0, code: '', res: null, k: 0, status: 'idle', fb: null, don
 const ed = $('ed'), inp = $('inp');
 const usesInput = code => /\binput\s*\(/.test(code);
 const inputsOf = () => inp.value.replace(/\n$/, '').split('\n').filter((x, i, a) => !(i === a.length - 1 && x === '' && a.length === 1));
-function markDone() { if (!S.done.has(S.l)) { S.done.add(S.l); store.set('lp-done', [...S.done]); } }
+function markDone() { if (!S.done.has(S.l)) { S.done.add(S.l); store.set('lp-done', [...S.done]); } GAME.lessonDone(S.l); }
+function showMap() {
+  stopPlay(); $('appView').hidden = true; $('mapView').hidden = false; GAME.renderMap(); window.scrollTo(0, 0);
+  try { history.replaceState(null, '', '#map'); } catch (e) { /* not allowed here */ }
+}
+function showLesson() { if ($('appView').hidden) { $('mapView').hidden = true; $('appView').hidden = false; requestAnimationFrame(() => { fit(); }); } }
 
 function execCode() {
   S.code = ed.value;
@@ -63,6 +68,7 @@ function execCode() {
 }
 function go(l, s) {
   stopPlay();
+  showLesson(); GAME.stepSeen(l, s);
   S.l = l; S.s = s; S.fb = null;
   const st = LESSONS[l].steps[s];
   ed.value = st.goal ? (st.start || '') : (st.code || '');
@@ -100,8 +106,9 @@ function runEditor() {
   if (st.goal && PY.ready()) {
     const m = checkGoal(st);
     S.fb = m ? { ok: false, m } : { ok: true, m: 'Correct. Nice work!' };
-    if (!m) markDone();
+    if (!m) { GAME.solved(S.l, S.s); markDone(); }
   }
+  if (S.res && S.res.err) GAME.error();
   render();
 }
 const next = () => { const L = LESSONS[S.l]; if (S.s < L.steps.length - 1) go(S.l, S.s + 1); else if (S.l < LESSONS.length - 1) go(S.l + 1, 0); };
@@ -336,8 +343,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'nextBtn') next();
   else if (b.id === 'backBtn') back();
-  else if (b.id === 'hintBtn') { const h = $('hintOut'); h.hidden = false; h.textContent = 'Hint: ' + LESSONS[S.l].steps[S.s].hint; }
-  else if (b.id === 'ansBtn') { ed.value = LESSONS[S.l].steps[S.s].sol; gutter(); ed.focus(); }
+  else if (b.id === 'hintBtn') { GAME.hinted(S.l, S.s); const h = $('hintOut'); h.hidden = false; h.textContent = 'Hint: ' + LESSONS[S.l].steps[S.s].hint; }
+  else if (b.id === 'ansBtn') { GAME.hinted(S.l, S.s); ed.value = LESSONS[S.l].steps[S.s].sol; gutter(); ed.focus(); }
   else if (b.dataset.i != null && b.closest('#stepList')) go(S.l, +b.dataset.i);
   else if (b.dataset.l != null) { go(+b.dataset.l, 0); if (innerWidth < 960) toggleDrawer(false); }
 });
@@ -366,7 +373,7 @@ ed.addEventListener('keydown', e => {
 ed.addEventListener('input', () => { gutter(); $('inpWrap').hidden = !usesInput(ed.value) && !LESSONS[S.l].steps[S.s].inputs; });
 const drawer = $('drawer');
 const toggleDrawer = v => drawer.classList.toggle('open', v);
-$('drawerBtn').onclick = () => toggleDrawer(); $('drawerClose').onclick = () => toggleDrawer(false); $('learnBtn').onclick = () => toggleDrawer();
+$('drawerBtn').onclick = () => toggleDrawer(); $('drawerClose').onclick = () => toggleDrawer(false); $('learnBtn').onclick = showMap;
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('search').classList.add('open'); $('q').focus(); showSearch(); }
   else if (e.key === 'Escape') { toggleDrawer(false); $('sr').classList.remove('on'); $('search').classList.remove('open'); }
@@ -399,18 +406,16 @@ $('sr').addEventListener('mousedown', e => { const b = e.target.closest('[data-h
 $('q').addEventListener('blur', () => setTimeout(() => { $('sr').classList.remove('on'); $('search').classList.remove('open'); }, 120));
 $('search').querySelector('label').addEventListener('click', () => { $('search').classList.add('open'); });
 
-/* theme */
-const setTheme = t => { if (t) document.documentElement.dataset.theme = t; const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; $('themeBtn').innerHTML = dark ? ICON.sun : ICON.moon; };
-$('themeBtn').onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); const t = cur === 'dark' ? 'light' : 'dark'; store.set('lp-theme', t); setTheme(t); };
-setTheme(store.get('lp-theme', null));
 
 /* hash routing + start */
 function fromHash() {
   const m = /^#l(\d+)-s(\d+)$/.exec(location.hash);
+  if (!m) return showMap();
   if (m) { const l = Math.min(LESSONS.length, Math.max(1, +m[1])) - 1; const s = Math.min(LESSONS[l].steps.length, Math.max(1, +m[2])) - 1; go(l, s); }
   else go(0, 0);
 }
 addEventListener('hashchange', fromHash);
+GAME.init({ key: 'lp-game', title: 'Learn Python', tagline: 'Your quest through Python: 40 levels in 10 worlds, from print() to decorators. Earn XP for every step, and badges as you clear each world.', chapters: CH, lessons: LESSONS, getDone: () => S.done, open: i => go(i, 0), openMap: showMap });
 setPlayIcon();
 fromHash();
 PY.init().then(() => {
