@@ -13,11 +13,11 @@ const ICON = {
   check: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="m5 12 5 5 9-10"/></svg>'
 };
 const BOX = { system: ['System prompt', 'Instructions for the whole conversation: role, rules, format…'], user: ['User message', 'Write your prompt here…'], tool: ['Tool definition (JSON)', '{ "name": …, "description": …, "input_schema": … }'], p1: ['Prompt 1', 'The first step of the chain…'], p2: ['Prompt 2 · {{p1}} = prompt 1\'s output', 'The second step. Use {{p1}} to include prompt 1\'s output…'] };
-const S = { l: 0, s: 0, boxes: {}, res: null, fb: null, samp: { t: 1, k: 0, p: 1 }, draws: null, done: new Set(store.get('lp-done', [])) };
+const S = { l: 0, s: 0, boxes: {}, res: null, fb: null, samp: { t: 1, k: 0, p: 1 }, draws: null, done: new Set(store.get('lq-done', [])) };
 const step = () => LESSONS[S.l].steps[S.s];
 const boxesOf = st => st.box || (st.scn ? ['user'] : []);
 const isLab = st => !!st.scn && !st.tool;
-function markDone() { if (!S.done.has(S.l)) { S.done.add(S.l); store.set('lp-done', [...S.done]); } GAME.lessonDone(S.l); }
+function markDone() { if (!S.done.has(S.l)) { S.done.add(S.l); store.set('lq-done', [...S.done]); } GAME.lessonDone(S.l); }
 function showMap() { $('appView').hidden = true; $('mapView').hidden = false; GAME.renderMap(); window.scrollTo(0, 0); try { history.replaceState(null, '', '#map'); } catch (e) { /* not allowed here */ } }
 function showLesson() { if ($('appView').hidden) { $('mapView').hidden = true; $('appView').hidden = false; requestAnimationFrame(() => fit()); } }
 
@@ -240,6 +240,6 @@ function fromHash() {
   const l = Math.min(LESSONS.length, Math.max(1, +m[1])) - 1; const s = Math.min(LESSONS[l].steps.length, Math.max(1, +m[2])) - 1; go(l, s);
 }
 addEventListener('hashchange', fromHash);
-GAME.init({ key: 'lp-game', title: 'Learn Prompting', tagline: `Your quest through prompt engineering: ${LESSONS.length} levels in ${CH.length} worlds, from tokens and clear instructions to XML tags, examples, JSON output, chain of thought, sampling settings, documents, tools, prompt injection and evals. Practise on a simulated model that shows why it answered the way it did. Earn XP for every step, and badges as you clear each world.`, chapters: CH, lessons: LESSONS, getDone: () => S.done, open: i => go(i, 0), openMap: showMap });
+GAME.init({ key: 'lq-game', title: 'Learn Prompting', tagline: `Your quest through prompt engineering: ${LESSONS.length} levels in ${CH.length} worlds, from tokens and clear instructions to XML tags, examples, JSON output, chain of thought, sampling settings, documents, tools, prompt injection and evals. Practise on a simulated model that shows why it answered the way it did. Earn XP for every step, and badges as you clear each world.`, chapters: CH, lessons: LESSONS, getDone: () => S.done, open: i => go(i, 0), openMap: showMap });
 fromHash();
 }
